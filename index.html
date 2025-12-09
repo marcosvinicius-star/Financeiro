@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💰 FinanceFlow - Controle de Gastos</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Login Screen -->
+  <div class="login-screen" id="login-modal">
+    <div class="login-container">
+      <div class="login-left">
+        <div class="login-brand">
+          <div class="brand-icon">💰</div>
+          <h1>FinanceFlow</h1>
+          <p>Controle seus gastos de forma inteligente e elegante</p>
+        </div>
+        <div class="login-features">
+          <div class="feature-item">
+            <span class="feature-icon">📊</span>
+            <span>Análises detalhadas</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🔒</span>
+            <span>Dados seguros</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">📱</span>
+            <span>Totalmente responsivo</span>
+          </div>
+        </div>
+      </div>
+      <div class="login-right">
+        <div class="login-card">
+          <h2>Bem-vindo de volta!</h2>
+          <p class="login-subtitle">Entre ou crie sua conta</p>
+          <form id="login-form">
+            <div class="input-group">
+              <label>Usuário</label>
+              <input type="text" id="login-usuario" placeholder="Digite seu usuário" required maxlength="20">
+            </div>
+            <div class="input-group">
+              <label>Senha</label>
+              <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+            </div>
+            <button type="submit" class="btn-primary btn-large" aria-label="Entrar ou cadastrar">
+              <span>Entrar / Cadastrar</span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+          <div id="login-msg" class="login-message"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="app-wrapper" id="app-wrapper" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <span class="logo-icon">💰</span>
+          <span class="logo-text">FinanceFlow</span>
+        </div>
+      </div>
+      
+      <div class="sidebar-user">
+        <button id="abrir-profile" class="user-avatar" aria-label="Abrir perfil" tabindex="0" style="cursor:pointer;background:var(--primary);border:none;">
+          <span id="usuario-inicial">U</span>
+        </button>
+        <div class="user-info">
+          <div class="user-name" id="usuario-logado">Usuário</div>
+          <div class="user-status">Online</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <h3>Filtros</h3>
+          <div class="filter-group">
+            <input type="text" id="busca" class="filter-input" placeholder="🔍 Buscar gasto..." aria-label="Buscar gasto">
+            <select id="filtro-categoria" class="filter-select" aria-label="Filtrar por categoria">
+              <option value="">Todas as categorias</option>
+            </select>
+            <input type="month" id="filtro-mes" class="filter-input" aria-label="Filtrar por mês">
+            <button id="limpar-filtros" class="btn-secondary btn-small" aria-label="Limpar filtros">Limpar filtros</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="logout-btn" class="btn-logout" aria-label="Sair da conta">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M6.75 15.75H3.75C3.35218 15.75 2.97064 15.592 2.68934 15.3107C2.40804 15.0294 2.25 14.6478 2.25 14.25V3.75C2.25 3.35218 2.40804 2.97064 2.68934 2.68934C2.97064 2.40804 3.35218 2.25 3.75 2.25H6.75M12 12.75L15.75 9M15.75 9L12 5.25M15.75 9H6.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Sair
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" style="display:none"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="main-header">
+        <div class="header-left">
+          <button id="btn-abre-menu" class="btn-icon hamburger" aria-label="Abrir menu" style="display:none;">☰</button>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Gerencie seus gastos mensais</p>
+        </div>
+        <div class="header-actions">
+          <button id="exportar-csv" class="btn-icon" aria-label="Exportar para CSV">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M17.5 12.5V15.8333C17.5 16.2754 17.3244 16.6993 17.0118 17.0118C16.6993 17.3244 16.2754 17.5 15.8333 17.5H4.16667C3.72464 17.5 3.30072 17.3244 2.98816 17.0118C2.67559 16.6993 2.5 16.2754 2.5 15.8333V12.5M13.3333 8.33333L10 11.6667M10 11.6667L6.66667 8.33333M10 11.6667V2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Exportar CSV
+          </button>
+          <button id="exportar-xls" class="btn-icon" aria-label="Exportar para Excel">📊 Exportar XLS</button>
+        </div>
+      </header>
+
+      <!-- Summary Cards -->
+      <section class="summary-grid">
+        <div class="summary-card card-primary">
+          <div class="card-icon">💵</div>
+          <div class="card-content">
+            <h3>Total do Mês</h3>
+            <p class="card-value" id="total-mes">R$ 0,00</p>
+          </div>
+        </div>
+        <div class="summary-card card-success">
+          <div class="card-icon">📊</div>
+          <div class="card-content">
+            <h3>Maior Categoria</h3>
+            <p class="card-value" id="categoria-top">-</p>
+          </div>
+        </div>
+        <div class="summary-card card-info">
+          <div class="card-icon">📝</div>
+          <div class="card-content">
+            <h3>Total de Gastos</h3>
+            <p class="card-value" id="count-gastos">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campo limite do mês logo após os cards resumo, antes do formulário -->
+      <section class="limite-section" style="margin-bottom:2rem">
+        <form id="form-limite-mes" style="display:flex; gap:1rem; align-items: flex-end;">
+          <div style="display:flex; flex-direction:column">
+            <label for="limite-mes">Limite do mês (R$):</label>
+            <input type="number" step="0.01" min="0" id="limite-mes" placeholder="0.00" style="max-width:10rem">
+          </div>
+          <button type="submit" class="btn-primary" aria-label="Salvar limite mensal">Salvar Limite</button>
+          <span id="alerta-limite" style="display:none;font-weight:bold;margin-left:2rem;"></span>
+        </form>
+      </section>
+
+      <!-- Add Expense Form -->
+      <section class="form-section">
+        <div class="form-card">
+          <h2 class="form-title">Adicionar Novo Gasto</h2>
+          <form id="expense-form" class="expense-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome do gasto</label>
+                <input type="text" id="name" placeholder="Ex: Supermercado" required aria-label="Nome do gasto">
+              </div>
+              <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" id="amount" placeholder="0.00" required aria-label="Valor do gasto">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Data</label>
+                <input type="date" id="date" required aria-label="Data do gasto">
+              </div>
+              <div class="form-group">
+                <label>Categoria</label>
+                <input type="text" id="category" placeholder="Ex: Alimentação" required aria-label="Categoria do gasto">
+              </div>
+            </div>
+            <button type="submit" class="btn-primary btn-submit" aria-label="Adicionar novo gasto">
+              <span>Adicionar Gasto</span>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4.16667V15.8333M4.16667 10H15.8333" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </form>
+          <div id="mensagem-feedback" class="feedback-message"></div>
+        </div>
+      </section>
+
+      <!-- Dashboard Body -->
+      <section class="dashboard-grid">
+        <!-- Expenses List -->
+        <div class="expenses-panel">
+          <div class="panel-header">
+            <h2>Lista de Gastos</h2>
+            <span class="panel-badge" id="expenses-count">0</span>
+          </div>
+          <div class="expenses-list" id="expenses-list">
+            <!-- Items will be inserted here -->
+          </div>
+        </div>
+
+        <!-- Chart Panel -->
+        <div class="chart-panel">
+          <div class="panel-header">
+            <h2>Gastos por Categoria</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="grafico-categorias"></canvas>
+          </div>
+          <div class="panel-header" style="margin-top:2.5rem;">
+            <h2>Evolução mensal dos gastos</h2>
+          </div>
+          <div class="chart-container">
+            <canvas id="grafico-evolucao"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL PERFIL -->
+  <div id="modal-perfil" class="modal-perfil" style="display:none;">
+    <div class="perfil-card">
+      <h2 style="margin-bottom:1.2rem;">Perfil</h2>
+      <form id="form-perfil" autocomplete="off">
+        <label for="perfil-nome">Nome:</label>
+        <input type="text" id="perfil-nome" autocomplete="off" maxlength="20" placeholder="Seu usuário" style="margin-bottom:1rem;">
+        <label for="perfil-tema">Tema:</label>
+        <select id="perfil-tema" style="margin-bottom:1rem">
+          <option value="claro">Claro</option>
+          <option value="escuro">Escuro</option>
+        </select>
+        <div style="display:flex;gap:1rem;margin-top:2rem;justify-content:end;">
+          <button type="button" id="fechar-perfil" class="btn-secondary" aria-label="Fechar modal de perfil">Fechar</button>
+          <button type="submit" class="btn-primary" aria-label="Salvar perfil">Salvar</button>
+        </div>
+      </form>
+    </div>
+    <div class="backdrop-perfil" id="backdrop-perfil"></div>
+  </div>
+
+  <!-- Modal confirmação logout -->
+  <div id="modal-logout" class="modal-logout" style="display:none;">
+    <div class="logout-card">
+      <h3 style="margin-bottom:1.5rem;font-weight:700">Deseja realmente sair?</h3>
+      <div style="display:flex;gap:1.2rem;justify-content:end;">
+        <button type="button" id="cancelar-logout" class="btn-secondary" aria-label="Cancelar logout">Cancelar</button>
+        <button type="button" id="confirmar-logout" class="btn-primary" style="background:var(--danger);" aria-label="Confirmar logout">Sair agora</button>
+      </div>
+    </div>
+    <div class="backdrop-logout" id="backdrop-logout"></div>
+  </div>
+
+  <button id="toggle-theme" class="toggle-theme-btn" aria-label="Alternar tema">🌗</button>
+  <script src="script.js"></script>
+</body>
+</html>
